@@ -30,7 +30,7 @@ function stripScripts(html, shouldDrop) {
   );
 }
 
-function stripAnalytics(html) {
+function stripAnalytics(html, tracker) {
   let next = html.replace(HEAD_BLOCK, "").replace(HEAD_MARK, "");
 
   next = stripScripts(next, (tag) => {
@@ -38,6 +38,8 @@ function stripAnalytics(html) {
     if (/googletagmanager|offer_preland|gtm\.js|window\.source\s*=\s*['"]google['"]/i.test(tag)) {
       return true;
     }
+    if (/fbq\s*\(|fbevents\.js/i.test(tag)) return true;
+    if (tracker === "binom" && /isKeitaroLanding/i.test(tag)) return true;
     if (/ajax\.googleapis\.com\/ajax\/libs\/jquery\/2\.2\.0\/jquery\.min\.js/i.test(tag)) return true;
     if (/<script\b[^>]*\bsrc\s*=/i.test(tag)) {
       const src = tag.match(/\bsrc\s*=\s*["']([^"']*)["']/i);
@@ -116,7 +118,7 @@ function injectBody(html, libs) {
 }
 
 function applyAio(html) {
-  let next = stripFormLibs(stripAio(stripAnalytics(html)));
+  let next = stripFormLibs(stripAio(stripAnalytics(html, "aio")));
   const forms = replaceLeadForms(next);
   next = disableForeignForms(forms.html);
   next = injectHead(next, readSnippet("aio", "head.html"));
@@ -137,7 +139,7 @@ export function apply(entry, tracker = "binom", google = false) {
   }
   const suffix = tracker === "binom" && google ? "-google" : "";
   html = `${readSnippet(tracker, `boot${suffix}.php`)}\n\n${html.replace(/^\s+/, "")}`;
-  html = stripAnalytics(html);
+  html = stripAnalytics(html, tracker);
   html = injectHead(html, readSnippet(tracker, `head${suffix}.html`));
   html = stripFormLibs(html);
   html = injectBody(html, readSnippet(tracker, "form.html"));

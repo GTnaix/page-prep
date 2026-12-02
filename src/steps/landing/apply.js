@@ -37,7 +37,7 @@ function stripScripts(html, shouldDrop) {
   );
 }
 
-function stripSpyAndOldAnalytics(html) {
+function stripSpyAndOldAnalytics(html, tracker) {
   let next = html.replace(HEAD_BLOCK, "").replace(HEAD_MARK, "");
 
   next = stripScripts(next, (tag) => {
@@ -45,6 +45,8 @@ function stripSpyAndOldAnalytics(html) {
     if (/googletagmanager|offer_preland|gtm\.js|window\.source\s*=\s*['"]google['"]/i.test(tag)) {
       return true;
     }
+    if (/fbq\s*\(|fbevents\.js/i.test(tag)) return true;
+    if (tracker === "binom" && /isKeitaroLanding/i.test(tag)) return true;
     if (/<script\b[^>]*\bsrc\s*=/i.test(tag)) {
       const src = tag.match(/\bsrc\s*=\s*["']([^"']*)["']/i);
       if (src && /events-stat\.js|fbevents\.js/i.test(src[1])) return true;
@@ -68,7 +70,7 @@ function injectHead(html, analytics) {
 }
 
 function applyAio(html) {
-  let next = stripAio(stripSpyAndOldAnalytics(html));
+  let next = stripAio(stripSpyAndOldAnalytics(html, "aio"));
   next = injectHead(next, readSnippet("aio", "head.html"));
   return injectBody(next, readSnippet("aio", "body.html"));
 }
@@ -94,7 +96,7 @@ export function apply(entry, tracker = "binom", google = false) {
   const suffix = tracker === "binom" && google ? "-google" : "";
   html = `${readSnippet(tracker, `boot${suffix}.php`)}\n\n${html.replace(/^\s+/, "")}`;
 
-  html = stripSpyAndOldAnalytics(html);
+  html = stripSpyAndOldAnalytics(html, tracker);
   html = injectHead(html, readSnippet(tracker, `head${suffix}.html`));
 
   fs.writeFileSync(entry, html);
