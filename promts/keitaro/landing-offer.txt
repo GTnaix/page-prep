@@ -14,8 +14,9 @@ index.html.bak не править и не удалять.
 Ответ по-русски, кратко, после правок.
 
 1. PHP в начале index.html:
-  - RVG: require .../settings/vendor/autoload.php
-  - MBR: require .../settings_mbr/vendor/autoload.php
+  - RVG: пути .../settings/...
+  - MBR: все пути settings заменить на settings_mbr
+    (autoload, config.php и csrf_secret).
   - $country и $lang — страна и язык из шапки.
     $country большими буквами, $lang как в шапке.
     Если файл вернули из index.html.bak — эти две переменные проверить снова.
@@ -31,12 +32,12 @@ index.html.bak не править и не удалять.
     country в поле писать маленькими буквами.
   - affiliate_id — значение из шапки
   - action:
-    антифрод да, RVG: ../../working-pro-valid2/send.php
-    антифрод да, MBR: ../../MBR/working-pro-valid2/send.php
+    антифрод да, RVG: ../working-pro-valid2/send.php
+    антифрод да, MBR: ../MBR/working-pro-valid2/send.php
     антифрод нет: путь не выдумывать, оставить как после препа.
   - Остальные скрытые поля не менять. value не переписывать в PHP.
     Макросы {campaign_id}, {subid}, {creative_id} и остальные оставить.
-    Поля g1, g2, Events и back не удалять.
+    Поля Events, back и client_* не удалять.
   - Четыре видимых поля. Имена, если стоят другие:
     first_name, last_name, sendingmail, phone-num.
     У телефона оставить id="phone". На этих четырёх должен быть required.
@@ -44,7 +45,7 @@ index.html.bak не править и не удалять.
     Name, Last Name, Email, Phone). Английские слова из промпта
     не копировать. Скрытые поля и ловушку email без placeholder.
   - Подсказки почты (@gmail и подобные) убрать, если ещё остались.
-  - Название продукта в тексте страницы, включая title, заменить на <?php echo $product_name; ?>.
+  - Название продукта в тексте страницы, включая title, заменить на <?php echo htmlspecialchars((string) $product_name, ENT_QUOTES); ?>.
     Скрытое поле names не трогать. Картинки и имена файлов не переименовывать.
     Для пункта 10 запомнить название до замены.
   - Внутри формы оставить текст, четыре поля, скрытые поля, спаны,

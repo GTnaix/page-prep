@@ -12,14 +12,15 @@ index.html.bak не править и не удалять.
 Ответ по-русски, кратко, после правок.
 
 1. PHP в начале index.html:
-  - RVG: require .../settings/vendor/autoload.php
-  - MBR: require .../settings_mbr/vendor/autoload.php
+  - RVG: пути .../settings/...
+  - MBR: все пути settings заменить на settings_mbr
+    (autoload, config.php и оба OfferPayload).
   - $country и $lang — страна и язык из шапки.
     $country большими буквами, $lang как в шапке.
     Если файл вернули из index.html.bak — эти две переменные проверить снова.
     В конце прогона там страна и язык из шапки.
-  - {_fbxheadland} и gtag по g1 уже стоят в аналитике.
-    Не убирать и не переписывать.
+  - {_fbxheadland} уже стоит в аналитике.
+    Не убирать и не переписывать. gtag по g1 не ставить.
   - Остальной boot не менять.
 
 2. Favicon:
@@ -40,8 +41,8 @@ index.html.bak не править и не удалять.
     Пример: ".article__content, .sticky-cta"
     Класс CONTENT_BLOCK в HTML не добавлять.
   - Все <a> внутри (ссылки и кнопки-ссылки) всегда
-    href="{offer}&product=<?php echo rawurlencode($product_name); ?>&advertiser=<?php echo rawurlencode($advertiser_name); ?>"
-  - Название продукта всегда <?php echo $product_name; ?>.
+    href="{offer}&d=<?php echo rawurlencode($offer_payload); ?>"
+  - Название продукта всегда <?php echo htmlspecialchars((string) $product_name, ENT_QUOTES); ?>.
     Другой вывод не оставлять.
   - Ссылки вне блока не трогать вручную — их отключает app.js
   - Чужая форма (поиск, рассылка) отключена препом.
@@ -51,8 +52,8 @@ index.html.bak не править и не удалять.
   - Убрать все скрипты, без которых страница выглядит так же
     (статья, картинки, комментарии, кнопки оффера)
     и которые не являются нашей аналитикой.
-    Оставить: <!-- analytics --> целиком, включая {_fbxheadland} и gtag,
-    и app.js. Пути в аналитике не менять.
+    Оставить: <!-- analytics --> целиком, включая {_fbxheadland},
+    и app.js. Пути в аналитике не менять. gtag по g1 не оставлять.
     Чужой JS оставить, только если без этого файла пропадает
     конкретное действие и в HTML есть зацепка именно под него:
     меню — клик по бургеру открывает панель (иконка без панели

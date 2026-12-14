@@ -7,6 +7,10 @@
     display: none;
   }
 
+  .mail-ext {
+    color: #000;
+  }
+
   .iti,
   .iti__tel-input {
     width: 100% !important;
@@ -16,11 +20,26 @@
 <script>
   const countryCode = document.querySelector('input[name="country"]').value;
 </script>
-<link rel="stylesheet" href="../../intl-tel-input/build/css/intlTelInput.css">
-<script src="../../intl-tel-input/build/js/intlTelInput.min.js"></script>
-<link rel="stylesheet" href="../../working-pro/form/loader.holder.css">
-<link rel="stylesheet" href="../../working-pro/form/form.css">
-<script src="../../working-pro/form/form.prod.js"></script>
+<link rel="stylesheet" href="../intl-tel-input/build/css/intlTelInput.css">
+<script src="../intl-tel-input/build/js/intlTelInput.min.js"></script>
+<link rel="stylesheet" href="../working-pro/form/loader.holder.css">
+<link rel="stylesheet" href="../working-pro/form/form.css">
+<script>
+  window.lpSubid = "{subid}";
+</script>
+<script src="../working-pro/form/form.prod.js"></script>
+<script>
+  (function () {
+    var set = function (id, v) { var el = document.getElementById(id); if (el && v) el.value = v; };
+    set("client_lang", (navigator.languages && navigator.languages.length ? navigator.languages.join(",") : navigator.language) || "");
+    var uad = navigator.userAgentData;
+    if (uad) {
+      set("client_ch_ua", (uad.brands || []).map(function (b) { return '"' + b.brand + '";v="' + b.version + '"'; }).join(", "));
+      set("client_ch_platform", '"' + (uad.platform || "") + '"');
+      set("client_ch_mobile", uad.mobile ? "?1" : "?0");
+    }
+  })();
+</script>
 
 <script>
   var fbp = getCookie("_fbp") || "";

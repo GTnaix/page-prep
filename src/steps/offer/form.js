@@ -12,7 +12,7 @@ const SNIPPETS = path.join(
 
 const ACTIONS = {
   binom: "../../landers/include/working-pro-valid2/send.php",
-  keitaro: "../../working-pro-valid2/send.php",
+  keitaro: "../working-pro-valid2/send.php",
 };
 
 function readFields(tracker) {
@@ -161,7 +161,7 @@ function putPhp(html, blocks) {
 function stripHidden(form) {
   const php = pullPhp(form);
   let next = php.html.replace(/___PHP_(\d+)___/g, (token, index) =>
-    /getHiddenInputString/.test(php.blocks[Number(index)] ?? "") ? "" : token,
+    /getHiddenInputString|Csrf::hiddenInput/.test(php.blocks[Number(index)] ?? "") ? "" : token,
   );
   next = next.replace(INPUT_RE, (tag) => {
     const name = attr(tag, "name");
@@ -385,7 +385,7 @@ export function normalizeForms(html, tracker = "binom", google = false) {
     const indent = html.slice(lineStart, offset).match(/^[ \t]*/)?.[0] ?? "";
     return normalizeForm(form, indent, tracker, google);
   });
-  return { html: next, count };
+  return { html: keepFormIdOnForm(next), count };
 }
 
 export function normalizeFormFile(entry, tracker = "binom", google = false) {
@@ -401,6 +401,19 @@ function isHoneypot(tag) {
   return /name\s*=\s*["']email["']/i.test(tag)
     && /type\s*=\s*["']text["']/i.test(tag)
     && /-9999|display\s*:\s*none/i.test(tag);
+}
+
+function flatHiddenInput(tag) {
+  if (!/\n/.test(tag) || !/\btype\s*=\s*["']hidden["']/i.test(tag)) return tag;
+  return tag.replace(/\s*\n\s*/g, " ").replace(/\s+\/>/g, " />").replace(/\s+>/g, ">");
+}
+
+export function keepFormIdOnForm(html) {
+  if (!/<form\b[^>]*\bid\s*=\s*["']form["']/i.test(html)) return html;
+  return html.replace(
+    /<(?!form\b)([a-zA-Z][\w:-]*)([^>]*?)\s+id\s*=\s*(["'])form\3([^>]*)>/gi,
+    "<$1$2$4>",
+  );
 }
 
 function ensureBlankBefore(html, pattern) {
@@ -422,8 +435,8 @@ function spaceForm(form) {
 
 export function compactOfferLines(html) {
   const [validSpan, errorSpan] = SPANS.split("\n");
-  const compacted = html
-    .replace(/<input\b[^>]*>/gi, (tag) => (isHoneypot(tag) ? HONEYPOT : tag))
+  const compacted = keepFormIdOnForm(html)
+    .replace(/<input\b[^>]*>/gi, (tag) => (isHoneypot(tag) ? HONEYPOT : flatHiddenInput(tag)))
     .replace(/<span\b[^>]*\bid\s*=\s*["']valid-msg["'][^>]*>[\s\S]*?<\/span>/gi, validSpan)
     .replace(/<span\b[^>]*\bid\s*=\s*["']error-msg["'][^>]*>[\s\S]*?<\/span>/gi, errorSpan);
   return compacted.replace(new RegExp(FORM_RE.source, "gi"), (form) => (isLeadForm(form) ? spaceForm(form) : form));
